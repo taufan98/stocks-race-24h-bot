@@ -7,13 +7,15 @@ its first half, then gave it all back), while one-minute noise is small and a fu
 round trip costs ~42 bps in fees, slippage and impact. So this bot trades rarely
 and only with a trend that has already proved itself on two horizons:
 
-* Enter when the 60-bar return is at least 1.05% AND the 120-bar return is not
+* Enter when the 60-bar return is at least 1.15% AND the 120-bar return is not
   negative (the move is a real regime, not a one-minute spike), with the close
   above its 60-bar EMA.
 * A re-entry after an exit must make a new high over the last run's peak: buying
   back below it only buys the fade of the trend that just ended.
 * Exit on any of: a stop 2.00% below the entry price, a trailing stop 1.50% below
-  the run's peak, or the 60-bar momentum turning to -1.00% (or the close falling
+  the run's peak, a take-profit 3.50% above the entry price (the dev window's
+  runs rise ~3% and then give it back, so banking the move beats riding the
+  reversal), or the 60-bar momentum turning to -1.00% (or the close falling
   below its slow EMA) — the trend is gone.
 * One fixed-size slice of equity per symbol (50% of equity, the weight cap), at
   most one position per symbol. A sell's proceeds never fund a buy of the same
@@ -25,8 +27,8 @@ and only with a trend that has already proved itself on two horizons:
 Everything is deterministic: no clock, no environment, no randomness. Prices are
 integers at the protocol's scales; momentum comparisons are done in integer bps.
 
-On the kit's frozen 24h dev window this bot made +$10.88 net PnL on $1,000 of
-paper money (24 trades, max drawdown 1.01%).
+On the kit's frozen 24h dev window this bot made +$17.63 net PnL on $1,000 of
+paper money (24 trades, max drawdown 0.48%).
 """
 
 import os
@@ -41,12 +43,12 @@ LOOKBACK = 60         # bars over which the entry momentum is measured
 LOOKBACK2 = 120       # bars over which the confirming momentum is measured
 EMA_FAST = 12         # fast EMA span (bars)
 EMA_SLOW = 60         # slow EMA span (bars): the trend filter
-ENTER_T_BPS = 105     # enter when LOOKBACK-bar return >= 1.05%
+ENTER_T_BPS = 115     # enter when LOOKBACK-bar return >= 1.15%
 ENTER2_T_BPS = 0      # ... and LOOKBACK2-bar return >= 0.00%
 EXIT_T_BPS = -100     # exit when LOOKBACK-bar return <= -1.00% (trend gone)
 STOP_BPS = 200        # stop-loss vs entry price: 2.00%
 TRAIL_BPS = 150       # trailing stop vs the run's peak: 1.50%
-TAKE_BPS = 99999      # take-profit vs entry price: effectively off
+TAKE_BPS = 350        # take-profit vs entry price: 3.50% (banks the run's peak)
 SIZE_FRAC_BPS = 5000  # each entry risks 50% of equity (the weight cap)
 COOLDOWN_BARS = 30    # bars to wait after an exit before re-entering the symbol
 SLICES = 6            # equal parts every entry and exit is sent in
